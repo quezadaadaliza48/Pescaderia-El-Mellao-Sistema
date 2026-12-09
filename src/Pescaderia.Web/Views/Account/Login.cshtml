@@ -1,0 +1,121 @@
+@model LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Iniciar sesión";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pescadería El Mellao · Acceso</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+<body>
+
+    <div class="brand-panel">
+        <div class="scale-field"></div>
+
+        <div class="brand-top">
+            <div class="brand-mark">
+                <div class="brand-mark__icon"><i class="bi bi-water"></i></div>
+                <div class="brand-mark__text">
+                    Pescadería El Mellao
+                    <span>Sistema de gestión</span>
+                </div>
+            </div>
+
+            <div class="brand-badge">
+                <i class="bi bi-shield-check"></i> Acceso seguro y auditado
+            </div>
+
+            <h1 class="brand-headline">
+                Del mar a tu mostrador, <em>todo bajo control.</em>
+            </h1>
+            <p class="brand-sub">
+                Ventas por peso, inventario por lote, precios y cierre de caja en un solo lugar.
+            </p>
+        </div>
+
+        <div class="brand-stats">
+            <div class="brand-stats__item"><strong>FIFO</strong><span>Lotes más antiguos primero</span></div>
+            <div class="brand-stats__item"><strong>100%</strong><span>Cambios en la bitácora</span></div>
+            <div class="brand-stats__item"><strong>2 roles</strong><span>Permisos por módulo</span></div>
+        </div>
+    </div>
+
+    <div class="login-panel">
+        <div class="login-box">
+            <div class="login-box__eyebrow">Bienvenido de nuevo</div>
+            <h1>Inicia sesión</h1>
+            <p class="lead">Ingresa tus credenciales para continuar.</p>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert-box" role="alert">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <div asp-validation-summary="All"></div>
+                </div>
+            }
+
+            <form asp-action="Login" asp-controller="Account" method="post" novalidate>
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div class="field">
+                    <label for="NombreUsuario"><i class="bi bi-person-fill"></i>Usuario</label>
+                    <div class="field-shell">
+                        <input asp-for="NombreUsuario" id="NombreUsuario" placeholder="admin" autocomplete="username" autofocus />
+                    </div>
+                    <span asp-validation-for="NombreUsuario" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                    <label for="inputPassword"><i class="bi bi-lock-fill"></i>Contraseña</label>
+                    <div class="field-shell">
+                        <input asp-for="Password" id="inputPassword" type="password" placeholder="••••••••" autocomplete="current-password" />
+                        <button type="button" class="toggle-eye" onclick="togglePass()" aria-label="Mostrar u ocultar la contraseña">
+                            <i id="iconPass" class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+
+                <div class="field-row">
+                    <label class="remember">
+                        <input asp-for="RecordarSesion" id="RecordarSesion" />
+                        Recordar mi sesión
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+                </button>
+            </form>
+
+            <div class="divider-line">¿PROBLEMAS PARA ENTRAR?</div>
+
+            <div class="login-footer">
+                Si olvidaste tu contraseña o tu cuenta está bloqueada, pide al administrador que la restablezca en <strong>Seguridad → Usuarios</strong>.
+            </div>
+
+            <div class="copyright">
+                © @DateTime.Now.Year Pescadería El Mellao · Todos los derechos reservados
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePass() {
+            const input = document.getElementById('inputPassword');
+            const icon = document.getElementById('iconPass');
+            const mostrando = input.type === 'text';
+            input.type = mostrando ? 'password' : 'text';
+            icon.className = mostrando ? 'bi bi-eye' : 'bi bi-eye-slash';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+@model VentaFormViewModel
+@{
+    ViewData["Title"] = "Nueva venta";
+}
+<h1 class="h3 mb-1">Nueva venta</h1>
+<p class="text-muted">Seleccione el producto e ingrese el peso en libras; el total se calcula con el precio vigente. No se aceptan pesos en cero ni negativos, ni más libras de las que hay disponibles: lo que está reservado para otros clientes no se puede vender. El producto sale del lote más antiguo primero (FIFO).</p>
+
+<form asp-action="Nueva" method="post" id="venta" class="card">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger m-3 mb-0 py-2"></div>
+    <div class="card-body border-bottom">
+        <div class="row g-3 mb-3">
+            <div class="col-md-5">
+                <label for="Cliente" class="form-label">Nombre del cliente <span class="text-danger">*</span> <span class="text-muted small">(sale en la factura)</span></label>
+                <input type="text" id="Cliente" name="Cliente" value="@Model.Cliente" class="form-control" maxlength="120" placeholder="Nombre y apellido del cliente" autocomplete="off" required />
+                <span asp-validation-for="Cliente" class="text-danger small"></span>
+                <div class="form-text">Obligatorio: sin el nombre del cliente no se puede terminar la factura.</div>
+            </div>
+            <div class="col-md-7">
+                <label for="Observaciones" class="form-label">Observaciones <span class="text-muted small">(opcional)</span></label>
+                <input type="text" id="Observaciones" name="Observaciones" value="@Model.Observaciones" class="form-control" maxlength="300" placeholder="Ej. limpiar el pescado, entregar antes de las 5 pm" />
+            </div>
+        </div>
+        <div class="row g-3 align-items-start">
+            <div class="col-md-5">
+                <span class="form-label d-block">Tipo de venta</span>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="Tipo" id="tipoFisica" value="Fisica" checked="@(Model.Tipo == TipoVenta.Fisica)" />
+                    <label class="form-check-label" for="tipoFisica">Compra física</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="Tipo" id="tipoDelivery" value="Delivery" checked="@(Model.Tipo == TipoVenta.Delivery)" />
+                    <label class="form-check-label" for="tipoDelivery">Delivery</label>
+                </div>
+                <div class="form-text">La compra física no tiene devolución; solo el delivery se puede devolver.</div>
+            </div>
+            <div class="col-md-7" id="bloqueDireccion">
+                <label for="DireccionEntrega" class="form-label">Dirección de entrega</label>
+                <input type="text" id="DireccionEntrega" name="DireccionEntrega" value="@Model.DireccionEntrega" class="form-control" maxlength="200" placeholder="Calle, número, sector" />
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0" id="lineas">
+            <thead class="table-light"><tr><th>Producto</th><th class="text-end">Precio/lb</th><th style="width:170px">Peso (lb)</th><th class="text-end">Subtotal</th><th></th></tr></thead>
+            <tbody>
+            @for (var i = 0; i < Model.Lineas.Count; i++)
+            {
+                <tr class="linea">
+                    <td>
+                        <select name="Lineas[@i].ProductoId" class="form-select producto" required>
+                            <option value="">— Seleccione —</option>
+                            @foreach (var p in Model.Productos)
+                            {
+                                var enExistencia = Model.Existencias.TryGetValue(p.Id, out var libras) ? libras : 0m;
+                                <option value="@p.Id" data-precio="@p.PrecioPorLibra.ToString("0.00")" data-existencia="@enExistencia.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)" disabled="@(enExistencia <= 0)" selected="@(Model.Lineas[i].ProductoId == p.Id)">@p.Nombre — @(enExistencia > 0 ? enExistencia.ToString("N2") + " lb disponibles" : "agotado")</option>
+                            }
+                        </select>
+                        <div class="form-text existencia"></div>
+                    </td>
+                    <td class="text-end precio">—</td>
+                    <td><input name="Lineas[@i].PesoLb" class="form-control peso" type="number" step="0.001" min="0.001" value="@Model.Lineas[i].PesoLb" required /></td>
+                    <td class="text-end subtotal">—</td>
+                    <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger quitar" title="Quitar línea">Quitar</button></td>
+                </tr>
+            }
+            </tbody>
+            <tfoot>
+                <tr class="table-light">
+                    <td colspan="3" class="text-end"><strong>Total a pagar</strong></td>
+                    <td class="text-end"><strong class="fs-5" id="total">RD$ 0.00</strong></td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <p id="aviso" class="text-danger small px-3 pt-2 mb-0"></p>
+    <div class="card-body d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary" id="agregar"><i class="bi bi-plus-lg"></i> Agregar producto</button>
+        <button type="submit" class="btn btn-success ms-auto"><i class="bi bi-check-lg"></i> Confirmar venta</button>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+(function () {
+    const cuerpo = document.querySelector('#lineas tbody');
+    const totalEl = document.getElementById('total');
+    const aviso = document.getElementById('aviso');
+    const fmt = n => 'RD$ ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function recalcularTotal() {
+        let t = 0;
+        cuerpo.querySelectorAll('.linea').forEach(f => { t += parseFloat(f.dataset.subtotal || '0'); });
+        totalEl.textContent = fmt(t);
+    }
+
+    // El total de cada línea lo calcula el servidor (misma regla que al confirmar la venta).
+    async function calcular(fila) {
+        const sel = fila.querySelector('.producto'), peso = parseFloat(fila.querySelector('.peso').value);
+        const opt = sel.options[sel.selectedIndex];
+        fila.querySelector('.precio').textContent = opt && opt.dataset.precio ? fmt(opt.dataset.precio) : '—';
+        fila.dataset.subtotal = '0';
+        fila.querySelector('.subtotal').textContent = '—';
+        const info = fila.querySelector('.existencia');
+        const existencia = opt && opt.dataset.existencia !== undefined ? parseFloat(opt.dataset.existencia) : NaN;
+        info.textContent = isNaN(existencia) ? '' : 'Disponible para vender: ' + existencia.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + ' lb';
+        info.className = 'form-text existencia';
+        if (!isNaN(existencia) && peso > existencia) {
+            info.textContent += ' — el peso pedido supera lo disponible (lo reservado no se puede vender).';
+            info.className = 'form-text existencia text-danger fw-semibold';
+            aviso.textContent = 'No hay inventario disponible suficiente para esa cantidad.';
+            recalcularTotal();
+            return;
+        }
+        if (fila.querySelector('.peso').value !== '' && !(peso > 0)) aviso.textContent = 'El peso debe ser mayor que cero: no se permiten ventas negativas.';
+        if (!sel.value || !(peso > 0)) { recalcularTotal(); return; }
+        try {
+            const r = await fetch('@(Url.Action("Calcular", "Ventas"))?productoId=' + encodeURIComponent(sel.value) + '&pesoLb=' + encodeURIComponent(peso));
+            const d = await r.json();
+            if (d.ok) { fila.dataset.subtotal = d.total; fila.querySelector('.subtotal').textContent = fmt(d.total); aviso.textContent = ''; }
+            else aviso.textContent = d.mensaje;
+        } catch { aviso.textContent = 'No se pudo calcular el total. Revise la conexión.'; }
+        recalcularTotal();
+    }
+
+    function renumerar() {
+        cuerpo.querySelectorAll('.linea').forEach((f, i) => {
+            f.querySelector('.producto').name = 'Lineas[' + i + '].ProductoId';
+            f.querySelector('.peso').name = 'Lineas[' + i + '].PesoLb';
+        });
+    }
+
+    cuerpo.addEventListener('input', e => { const f = e.target.closest('.linea'); if (f) calcular(f); });
+    cuerpo.addEventListener('change', e => { const f = e.target.closest('.linea'); if (f) calcular(f); });
+    cuerpo.addEventListener('click', e => {
+        if (!e.target.classList.contains('quitar')) return;
+        const filas = cuerpo.querySelectorAll('.linea');
+        if (filas.length === 1) { filas[0].querySelector('.producto').value = ''; filas[0].querySelector('.peso').value = ''; calcular(filas[0]); return; }
+        e.target.closest('.linea').remove(); renumerar(); recalcularTotal();
+    });
+    document.getElementById('agregar').addEventListener('click', () => {
+        const nueva = cuerpo.querySelector('.linea').cloneNode(true);
+        nueva.querySelector('.producto').value = ''; nueva.querySelector('.peso').value = '';
+        nueva.querySelector('.precio').textContent = '—'; nueva.querySelector('.existencia').textContent = ''; nueva.querySelector('.subtotal').textContent = '—'; nueva.dataset.subtotal = '0';
+        cuerpo.appendChild(nueva); renumerar();
+    });
+    cuerpo.querySelectorAll('.linea').forEach(calcular);
+
+    // La factura no se puede terminar sin el nombre del cliente.
+    const cliente = document.getElementById('Cliente');
+    document.getElementById('venta').addEventListener('submit', e => {
+        if (!cliente.value.trim()) {
+            e.preventDefault();
+            cliente.setCustomValidity('Escriba el nombre del cliente: sin él no se puede terminar la factura.');
+            cliente.reportValidity();
+        }
+    });
+    cliente.addEventListener('input', () => cliente.setCustomValidity(''));
+
+    // La dirección solo se pide (y se envía) en las ventas por delivery.
+    const bloqueDireccion = document.getElementById('bloqueDireccion');
+    const direccion = document.getElementById('DireccionEntrega');
+    function actualizarTipo() {
+        const delivery = document.getElementById('tipoDelivery').checked;
+        bloqueDireccion.style.display = delivery ? '' : 'none';
+        direccion.required = delivery;
+    }
+    document.querySelectorAll('input[name="Tipo"]').forEach(r => r.addEventListener('change', actualizarTipo));
+    actualizarTipo();
+})();
+</script>
+}

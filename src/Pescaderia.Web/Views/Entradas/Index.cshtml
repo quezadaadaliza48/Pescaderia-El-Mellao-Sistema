@@ -1,0 +1,80 @@
+@model EntradasIndexViewModel
+@{
+    ViewData["Title"] = "Entrada de mercancía";
+    var pag = PaginacionViewModel.De(Model.Entradas, "Index", "Entradas", new Dictionary<string, string?> { ["texto"] = Model.Texto });
+    var vacio = string.IsNullOrWhiteSpace(Model.Texto) ? "Sin entradas registradas." : "No se encontraron entradas con ese criterio.";
+    var puedeCrear = (await Autorizacion.AuthorizeAsync(User, null, Permisos.EntradasCrear)).Succeeded;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Entrada de mercancía</h1>
+    @if (puedeCrear)
+    {
+        <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-lg"></i> Registrar entrada</a>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white"><strong>Inventario disponible</strong></div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light"><tr><th>Producto</th><th class="text-end">Libras</th></tr></thead>
+                    <tbody>
+                    @foreach (var e in Model.Existencias)
+                    {
+                        <tr><td>@e.Producto</td><td class="text-end">@e.PesoDisponibleLb.ToString("N2") lb</td></tr>
+                    }
+                    @if (Model.Existencias.Count == 0)
+                    {
+                        <tr><td colspan="2" class="text-center text-muted py-3">Aún no hay mercancía registrada.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <form method="get" class="card card-body mb-3">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="search" name="texto" value="@Model.Texto" class="form-control" placeholder="Buscar por lote, producto o suplidor" />
+                <button type="submit" class="btn btn-outline-primary">Buscar</button>
+                @if (!string.IsNullOrWhiteSpace(Model.Texto))
+                {
+                    <a class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
+                }
+            </div>
+        </form>
+
+        <div class="card">
+            <div class="card-header bg-white"><strong>Entradas</strong></div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Fecha</th><th>Lote</th><th>Producto</th><th>Suplidor</th><th class="text-end">Peso</th><th class="text-end">Costo/lb</th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var e in Model.Entradas.Items)
+                    {
+                        <tr>
+                            <td>@e.FechaLocal.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td><code>@e.CodigoLote</code></td>
+                            <td>@e.Producto</td>
+                            <td>@e.Suplidor</td>
+                            <td class="text-end">@e.PesoLb.ToString("N2") lb</td>
+                            <td class="text-end">RD$ @e.CostoPorLibra.ToString("N2")</td>
+                        </tr>
+                    }
+                    @if (Model.Entradas.Items.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-center text-muted py-4">@vacio</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <partial name="_Paginacion" model="pag" />
+    </div>
+</div>

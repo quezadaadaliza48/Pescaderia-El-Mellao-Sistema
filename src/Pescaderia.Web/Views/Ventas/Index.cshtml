@@ -1,0 +1,162 @@
+@model VentasListadoViewModel
+@{
+    ViewData["Title"] = "Historial de ventas";
+    var fechaTexto = Model.Fecha.ToString("yyyy-MM-dd");
+    var filtros = new Dictionary<string, string?>
+    {
+        ["periodo"] = Model.Periodo.ToString(),
+        ["fecha"] = fechaTexto,
+        ["texto"] = Model.Texto
+    };
+    var pag = PaginacionViewModel.De(Model.Pagina, "Index", "Ventas", filtros);
+    var vacio = string.IsNullOrWhiteSpace(Model.Texto) ? "No hay ventas en el período seleccionado." : "No se encontraron ventas con ese criterio.";
+    var puedeCrear = (await Autorizacion.AuthorizeAsync(User, null, Permisos.VentasCrear)).Succeeded;
+
+    var reporte = Model.Reporte;
+    var diario = Model.Periodo == PeriodoReporte.Diario;
+    var semanal = Model.Periodo == PeriodoReporte.Semanal;
+
+    // Barras del gráfico principal: por hora en el reporte diario, por día en el semanal y el mensual.
+    var barras = new List<(string Etiqueta, decimal Valor, int Ventas)>();
+    if (reporte is not null)
+    {
+        if (diario) barras = reporte.PorHora.Select(h => (h.Hora.ToString("00") + "h", h.Ingresos, h.CantidadVentas)).ToList();
+        else barras = reporte.PorDia.Select(d => (semanal ? FormatoFechas.DiaCorto(d.Fecha) : d.Fecha.Day.ToString(), d.Ingresos, d.CantidadVentas)).ToList();
+    }
+    var maximo = barras.Count == 0 ? 0m : barras.Max(b => b.Valor);
+    var tituloGrafico = diario ? "Ingresos por hora" : "Ingresos por día";
+    var topProductos = reporte?.PorProducto.Take(8).ToList() ?? new List<ReporteVentasProductoDto>();
+    var maximoProducto = topProductos.Count == 0 ? 0m : topProductos.Max(x => x.Ingresos);
+    var promedio = reporte is { CantidadVentas: > 0 } ? reporte.TotalIngresos / reporte.CantidadVentas : 0m;
+
+    string Pct(decimal valor, decimal tope) => tope <= 0 ? "0" : Math.Round(valor / tope * 100m, 1).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Historial de ventas</h1>
+    @if (puedeCrear)
+    {
+        <a class="btn btn-primary" asp-action="Nueva"><i class="bi bi-cart-plus"></i> Nueva venta</a>
+    }
+</div>
+
+<div class="card card-body mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <ul class="nav nav-pills periodo-tabs">
+            <li class="nav-item"><a class="nav-link @(diario ? "active" : "")" asp-action="Index" asp-route-periodo="Diario" asp-route-fecha="@fechaTexto" asp-route-texto="@Model.Texto"><i class="bi bi-calendar-day"></i> Diario</a></li>
+            <li class="nav-item"><a class="nav-link @(semanal ? "active" : "")" asp-action="Index" asp-route-periodo="Semanal" asp-route-fecha="@fechaTexto" asp-route-texto="@Model.Texto"><i class="bi bi-calendar-week"></i> Semanal</a></li>
+            <li class="nav-item"><a class="nav-link @(Model.Periodo == PeriodoReporte.Mensual ? "active" : "")" asp-action="Index" asp-route-periodo="Mensual" asp-route-fecha="@fechaTexto" asp-route-texto="@Model.Texto"><i class="bi bi-calendar-month"></i> Mensual</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-periodo="@Model.Periodo" asp-route-fecha="@Model.Anterior.ToString("yyyy-MM-dd")" asp-route-texto="@Model.Texto" title="Período anterior"><i class="bi bi-chevron-left"></i></a>
+            <strong class="periodo-etiqueta">@Model.Etiqueta</strong>
+            <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-periodo="@Model.Periodo" asp-route-fecha="@Model.Siguiente.ToString("yyyy-MM-dd")" asp-route-texto="@Model.Texto" title="Período siguiente"><i class="bi bi-chevron-right"></i></a>
+        </div>
+    </div>
+    <form method="get" class="row g-2 align-items-end mt-1">
+        <input type="hidden" name="periodo" value="@Model.Periodo" />
+        <div class="col-6 col-md-3">
+            <label for="fecha" class="form-label small mb-1">Ir a la fecha</label>
+            <input type="date" id="fecha" name="fecha" value="@fechaTexto" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label for="texto" class="form-label small mb-1">Cliente, cajero o número de ticket</label>
+            <input type="search" id="texto" name="texto" value="@Model.Texto" class="form-control" placeholder="Ej. T-000012 o nombre" />
+        </div>
+        <div class="col-6 col-md-3 d-grid">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> Ver</button>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="text-muted small">Ventas en el período</div><div class="valor">@Model.Pagina.TotalRegistros</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="text-muted small">Ingresos (sin devoluciones)</div><div class="valor">RD$ @Model.TotalIngresos.ToString("N2")</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="text-muted small">Libras vendidas</div><div class="valor">@Model.TotalLibras.ToString("N2") lb</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="text-muted small">Promedio por venta</div><div class="valor">RD$ @promedio.ToString("N2")</div></div></div></div>
+</div>
+
+@if (reporte is not null)
+{
+    <div class="row g-3 mb-3">
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 mb-3">@tituloGrafico</h2>
+                    @if (maximo <= 0)
+                    {
+                        <p class="text-muted text-center py-5 mb-0">No hay ventas en este período para graficar.</p>
+                    }
+                    else
+                    {
+                        <div class="grafico @(barras.Count > 14 ? "denso" : string.Empty)" role="img" aria-label="@tituloGrafico">
+                            @foreach (var b in barras)
+                            {
+                                <div class="grafico-col" title="@b.Etiqueta: RD$ @b.Valor.ToString("N2") (@b.Ventas ventas)">
+                                    <span class="grafico-valor">@(b.Valor > 0 && barras.Count <= 14 ? b.Valor.ToString("N0") : string.Empty)</span>
+                                    <div class="grafico-barra" style="height:@(Pct(b.Valor, maximo))%"></div>
+                                    <span class="grafico-etq">@b.Etiqueta</span>
+                                </div>
+                            }
+                        </div>
+                        <div class="text-muted small mt-2">Valores en RD$. Las ventas devueltas no se cuentan.</div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 mb-3">Ingresos por producto</h2>
+                    @if (topProductos.Count == 0)
+                    {
+                        <p class="text-muted text-center py-5 mb-0">Aún no hay productos vendidos en este período.</p>
+                    }
+                    else
+                    {
+                        foreach (var pr in topProductos)
+                        {
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between small">
+                                    <span>@pr.Producto</span>
+                                    <span class="text-muted">@pr.Libras.ToString("N2") lb · <strong class="text-body">RD$ @pr.Ingresos.ToString("N2")</strong></span>
+                                </div>
+                                <div class="stock-bar"><span style="width:@(Pct(pr.Ingresos, maximoProducto))%"></span></div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Ticket</th><th>Fecha y hora</th><th>Cliente</th><th>Cajero</th><th>Tipo</th><th class="text-end">Líneas</th><th class="text-end">Libras</th><th class="text-end">Total</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var v in Model.Pagina.Items)
+            {
+                <tr class="@(v.EstaDevuelta ? "text-muted" : string.Empty)">
+                    <td>@v.Numero @if (v.EstaDevuelta) { <span class="badge text-bg-danger">Devuelta</span> }</td>
+                    <td>@v.FechaLocal.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@v.Cliente</td>
+                    <td>@v.Cajero</td>
+                    <td>@v.TipoTexto</td>
+                    <td class="text-end">@v.Lineas</td>
+                    <td class="text-end">@v.Libras.ToString("N2")</td>
+                    <td class="text-end"><strong>RD$ @v.Total.ToString("N2")</strong></td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Ticket" asp-route-id="@v.Id"><i class="bi bi-receipt"></i> Ver ticket</a></td>
+                </tr>
+            }
+            @if (Model.Pagina.Items.Count == 0)
+            {
+                <tr><td colspan="9" class="text-center text-muted py-4">@vacio</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Paginacion" model="pag" />

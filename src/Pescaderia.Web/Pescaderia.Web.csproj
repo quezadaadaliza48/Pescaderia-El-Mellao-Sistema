@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\Pescaderia.Application\Pescaderia.Application.csproj" />
+    <ProjectReference Include="..\Pescaderia.Infrastructure\Pescaderia.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

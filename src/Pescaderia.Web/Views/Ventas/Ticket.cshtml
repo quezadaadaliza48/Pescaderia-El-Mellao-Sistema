@@ -1,0 +1,79 @@
+@model TicketDto
+@{
+    ViewData["Title"] = "Ticket " + Model.Numero;
+    var puedeDevolver = Model.PuedeDevolverse && (await Autorizacion.AuthorizeAsync(User, null, Permisos.VentasDevolver)).Succeeded;
+}
+<div class="ticket-box">
+    <div class="text-center mb-3">
+        <div class="display-6">🐟</div>
+        <h1 class="h4 mb-0">Pescadería El Mellao</h1>
+        <p class="text-muted small mb-0">Ticket @Model.Numero · @Model.FechaLocal.ToString("dd/MM/yyyy HH:mm")</p>
+        <p class="text-muted small mb-0">Atendió: @Model.Cajero</p>
+        <p class="small mb-2"><span class="badge @(Model.EsDelivery ? "text-bg-info" : "text-bg-secondary")">@Model.TipoTexto</span></p>
+        <div class="cliente mt-2">
+            <div class="etiqueta">Factura a nombre de</div>
+            <div class="nombre">@Model.Cliente</div>
+        </div>
+        @if (Model.EsDelivery)
+        {
+            <p class="small mb-0">Entregar en: @Model.DireccionEntrega</p>
+        }
+        @if (Model.EstaDevuelta)
+        {
+            <p class="mt-2 mb-0"><span class="badge text-bg-danger">VENTA DEVUELTA</span></p>
+            <p class="small text-danger mb-0">@(Model.DevueltaLocal?.ToString("dd/MM/yyyy HH:mm")) · Motivo: @Model.MotivoDevolucion</p>
+        }
+        <p class="mb-3"></p>
+    </div>
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Producto</th><th class="text-end">Peso</th><th class="text-end">Precio/lb</th><th class="text-end">Subtotal</th></tr></thead>
+        <tbody>
+        @foreach (var l in Model.Lineas)
+        {
+            <tr>
+                <td>@l.Producto</td>
+                <td class="text-end">@l.PesoLb.ToString("N2") lb</td>
+                <td class="text-end">RD$ @l.PrecioPorLibra.ToString("N2")</td>
+                <td class="text-end">RD$ @l.Subtotal.ToString("N2")</td>
+            </tr>
+        }
+        </tbody>
+        <tfoot>
+            <tr><td colspan="3" class="text-end"><strong>Total pagado</strong></td><td class="text-end"><strong>RD$ @Model.Total.ToString("N2")</strong></td></tr>
+        </tfoot>
+    </table>
+    @if (!string.IsNullOrWhiteSpace(Model.Observaciones))
+    {
+        <p class="small mb-2"><strong>Observaciones:</strong> @Model.Observaciones</p>
+    }
+    @if (Model.Lotes.Count > 0)
+    {
+        <div class="lotes small text-muted d-print-none"><i class="bi bi-boxes"></i> Salió de los lotes: @string.Join(", ", Model.Lotes)</div>
+    }
+    @if (Model.EstaDevuelta)
+    {
+        <p class="text-center text-danger small mb-0">Esta venta fue devuelta, no cuenta como ingreso y su peso volvió al inventario.</p>
+    }
+    else if (!Model.EsDelivery)
+    {
+        <p class="text-center text-muted small mb-1">Compra física: no admite devolución.</p>
+        <p class="text-center text-muted small mb-0">¡Gracias por su compra!</p>
+    }
+    else
+    {
+        <p class="text-center text-muted small mb-0">¡Gracias por su compra!</p>
+    }
+</div>
+@if (puedeDevolver)
+{
+    <form asp-action="Devolver" method="post" class="d-print-none d-flex flex-wrap justify-content-center gap-2 mt-3">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <input type="text" name="motivo" class="form-control" style="max-width:320px" placeholder="Motivo de la devolución" maxlength="300" required />
+        <button type="submit" class="btn btn-outline-danger" onclick="return confirm('¿Registrar la devolución de la venta @Model.Numero?');"><i class="bi bi-arrow-counterclockwise"></i> Devolver venta</button>
+    </form>
+}
+<div class="d-flex flex-wrap justify-content-center gap-2 mt-3 d-print-none">
+    <button type="button" class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
+    <a class="btn btn-outline-primary" asp-action="Nueva"><i class="bi bi-cart-plus"></i> Nueva venta</a>
+    <a class="btn btn-outline-secondary" asp-action="Index">Historial de ventas</a>
+</div>

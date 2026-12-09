@@ -1,0 +1,209 @@
+@inject InventarioService InventarioSvc
+@{
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var esAdmin = User.IsInRole(Roles.Administrador);
+    var rolTexto = esAdmin ? "Administrador" : "Cajero";
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    string Activo(string controlador) => string.Equals(ctrl, controlador, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+    async Task<bool> Puede(string permiso) => autenticado && (await Autorizacion.AuthorizeAsync(User, null, permiso)).Succeeded;
+
+    var puedeVentaNueva = await Puede(Permisos.VentasCrear);
+    var puedeVentas = await Puede(Permisos.VentasVer);
+    var puedeDevoluciones = await Puede(Permisos.VentasDevolver);
+    var puedeReservas = await Puede(Permisos.ReservasVer);
+    var puedeProductos = await Puede(Permisos.ProductosVer);
+    var puedeSuplidores = await Puede(Permisos.SuplidoresVer);
+    var puedeEntradas = await Puede(Permisos.EntradasVer);
+    var puedeCaja = await Puede(Permisos.CajaVer);
+    var puedeUsuarios = await Puede(Permisos.UsuariosVer);
+    var puedeRoles = await Puede(Permisos.RolesVer);
+    var puedeAuditoria = await Puede(Permisos.AuditoriaVer);
+    var puedeInventario = await Puede(Permisos.InventarioVer);
+    IReadOnlyList<InventarioItemDto> alertasStock = Array.Empty<InventarioItemDto>();
+    if (puedeInventario)
+    {
+        // Si la consulta falla (p. ej. base no disponible) la página sigue mostrándose sin alertas.
+        try { alertasStock = await InventarioSvc.AlertasAsync(); } catch { }
+    }
+    var tituloVentas = puedeVentaNueva || puedeVentas || puedeReservas || puedeDevoluciones;
+    var tituloCatalogo = puedeInventario || puedeProductos || puedeSuplidores || puedeEntradas;
+    var tituloSeguridad = puedeUsuarios || puedeRoles || puedeAuditoria;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Pescadería El Mellao</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+@if (autenticado)
+{
+    <div class="app-shell">
+        <div class="sidebar-col d-print-none">
+            <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="menuLateral" aria-labelledby="menuLateralTitulo">
+                <div class="offcanvas-header">
+                    <h5 class="offcanvas-title text-white" id="menuLateralTitulo">🐟 El Mellao</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#menuLateral" aria-label="Cerrar"></button>
+                </div>
+                <div class="offcanvas-body flex-column">
+                    <a class="brand d-none d-lg-flex" asp-controller="Home" asp-action="Index">
+                        <span class="brand-icon">🐟</span>
+                        <span>Pescadería<br /><small>El Mellao</small></span>
+                    </a>
+                    <ul class="nav flex-column w-100">
+                        <li><a class="nav-link @Activo("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-speedometer2"></i> Inicio</a></li>
+                        @if (tituloVentas)
+                        {
+                            <li class="nav-title">Ventas</li>
+                            @if (puedeVentaNueva)
+                            {
+                                <li><a class="nav-link" asp-controller="Ventas" asp-action="Nueva"><i class="bi bi-cart-plus"></i> Nueva venta</a></li>
+                            }
+                            @if (puedeVentas)
+                            {
+                                <li><a class="nav-link" asp-controller="Ventas" asp-action="Index"><i class="bi bi-receipt"></i> Historial de ventas</a></li>
+                            }
+                            @if (puedeReservas)
+                            {
+                                <li><a class="nav-link @Activo("Reservas")" asp-controller="Reservas" asp-action="Index"><i class="bi bi-calendar-check"></i> Reservas</a></li>
+                            }
+                            @if (puedeDevoluciones)
+                            {
+                                <li><a class="nav-link @Activo("Devoluciones")" asp-controller="Devoluciones" asp-action="Index"><i class="bi bi-arrow-counterclockwise"></i> Devoluciones</a></li>
+                            }
+                        }
+                        @if (tituloCatalogo)
+                        {
+                            <li class="nav-title">Inventario y precios</li>
+                            @if (puedeInventario)
+                            {
+                                <li><a class="nav-link @Activo("Inventario")" asp-controller="Inventario" asp-action="Index"><i class="bi bi-boxes"></i> Inventario @if (alertasStock.Count > 0) { <span class="badge-alerta" title="Productos agotados o por acabarse">@alertasStock.Count</span> }</a></li>
+                            }
+                            @if (puedeProductos)
+                            {
+                                <li><a class="nav-link @Activo("Productos")" asp-controller="Productos" asp-action="Index"><i class="bi bi-tags"></i> Productos y precios</a></li>
+                            }
+                            @if (puedeSuplidores)
+                            {
+                                <li><a class="nav-link @Activo("Suplidores")" asp-controller="Suplidores" asp-action="Index"><i class="bi bi-truck"></i> Suplidores</a></li>
+                            }
+                            @if (puedeEntradas)
+                            {
+                                <li><a class="nav-link @Activo("Entradas")" asp-controller="Entradas" asp-action="Index"><i class="bi bi-box-seam"></i> Entrada de mercancía</a></li>
+                            }
+                        }
+                        @if (puedeCaja)
+                        {
+                            <li class="nav-title">Caja</li>
+                            <li><a class="nav-link @Activo("CierreCaja")" asp-controller="CierreCaja" asp-action="Index"><i class="bi bi-cash-stack"></i> Cierre de caja</a></li>
+                        }
+                        @if (tituloSeguridad)
+                        {
+                            <li class="nav-title">Seguridad</li>
+                            @if (puedeUsuarios)
+                            {
+                                <li><a class="nav-link @Activo("Usuarios")" asp-controller="Usuarios" asp-action="Index"><i class="bi bi-people"></i> Usuarios</a></li>
+                            }
+                            @if (puedeRoles)
+                            {
+                                <li><a class="nav-link @Activo("Roles")" asp-controller="Roles" asp-action="Index"><i class="bi bi-shield-lock"></i> Roles y permisos</a></li>
+                            }
+                            @if (puedeAuditoria)
+                            {
+                                <li><a class="nav-link @Activo("Auditoria")" asp-controller="Auditoria" asp-action="Index"><i class="bi bi-journal-text"></i> Bitácora</a></li>
+                            }
+                        }
+                    </ul>
+                </div>
+            </aside>
+        </div>
+
+        <div class="content-wrap">
+            <header class="topbar d-print-none">
+                <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuLateral" aria-controls="menuLateral" aria-label="Abrir menú">
+                    <i class="bi bi-list"></i>
+                </button>
+                @if (puedeInventario)
+                {
+                    <div class="dropdown ms-auto">
+                        <button class="btn btn-light campana" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Alertas de inventario">
+                            <i class="bi bi-bell@(alertasStock.Count > 0 ? "-fill text-danger" : string.Empty)"></i>
+                            @if (alertasStock.Count > 0) { <span class="punto">@alertasStock.Count</span> }
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" style="min-width:290px">
+                            <li><h6 class="dropdown-header">Alertas de inventario</h6></li>
+                            @if (alertasStock.Count == 0)
+                            {
+                                <li><span class="dropdown-item-text small text-muted"><i class="bi bi-check-circle text-success"></i> Todo el inventario está en niveles normales.</span></li>
+                            }
+                            @foreach (var a in alertasStock.Take(6))
+                            {
+                                <li>
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center gap-3" asp-controller="Inventario" asp-action="Index" asp-route-nivel="@a.Nivel">
+                                        <span>@a.Producto</span>
+                                        <span class="chip @(a.Nivel == NivelStock.Agotado ? "chip-agotado" : "chip-bajo")">@(a.Nivel == NivelStock.Agotado ? "Agotado" : a.DisponibleLb.ToString("N1") + " lb")</span>
+                                    </a>
+                                </li>
+                            }
+                            @if (alertasStock.Count > 6)
+                            {
+                                <li><span class="dropdown-item-text small text-muted">y @(alertasStock.Count - 6) más…</span></li>
+                            }
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item" asp-controller="Inventario" asp-action="Index">Ver inventario completo</a></li>
+                        </ul>
+                    </div>
+                }
+                <div class="dropdown @(puedeInventario ? string.Empty : "ms-auto")">
+                    <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i> @(User.Identity?.Name)
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><span class="dropdown-item-text small text-muted">Rol: @rolTexto</span></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </header>
+
+            <main class="main-content">
+                @if (TempData["Ok"] is string ok)
+                {
+                    <div class="alert alert-success alert-dismissible fade show d-print-none" role="alert">
+                        <i class="bi bi-check-circle me-1"></i> @ok
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+                }
+                @if (TempData["Error"] is string error)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show d-print-none" role="alert">
+                        <i class="bi bi-exclamation-triangle me-1"></i> @error
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+
+            <footer class="foot d-print-none">© @DateTime.Now.Year Pescadería El Mellao</footer>
+        </div>
+    </div>
+}
+else
+{
+    <main class="container py-5">
+        @RenderBody()
+    </main>
+}
+
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

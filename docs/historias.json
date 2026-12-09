@@ -1,0 +1,1122 @@
+{
+  "proyecto": {
+    "repo": "sistema-gestion-pescaderia",
+    "titulo": "Sistema de Gestión de Pescadería - SCRUM",
+    "descripcion": "Sistema de Gestión de Pescadería (Grupo 2) - Arquitectura Limpia con ASP.NET Core MVC y SQL Server",
+    "profesor": "profesorKelvis"
+  },
+  "estados": [
+    "Epics",
+    "Product Backlog",
+    "Product Backlog Items Ready",
+    "Sprint Backlog",
+    "In progress",
+    "In review",
+    "QA",
+    "Certificación",
+    "Done"
+  ],
+  "prioridades": [
+    "Must have",
+    "Should have",
+    "Could have",
+    "Won't have"
+  ],
+  "labels": [
+    {
+      "name": "epic",
+      "color": "5319E7",
+      "description": "Épica (bloque grande de funcionalidad)"
+    },
+    {
+      "name": "historia-de-usuario",
+      "color": "0E8A16",
+      "description": "Historia de usuario"
+    },
+    {
+      "name": "modulo:arquitectura",
+      "color": "1D76DB",
+      "description": "Módulo: arquitectura y gestión del proyecto"
+    },
+    {
+      "name": "modulo:inventario",
+      "color": "0052CC",
+      "description": "Módulo: inventario y cámaras frías"
+    },
+    {
+      "name": "modulo:ventas",
+      "color": "FBCA04",
+      "description": "Módulo: ventas y facturación"
+    },
+    {
+      "name": "modulo:compras",
+      "color": "D93F0B",
+      "description": "Módulo: compras y suplidores"
+    },
+    {
+      "name": "modulo:administracion",
+      "color": "5319E7",
+      "description": "Módulo: administración"
+    },
+    {
+      "name": "modulo:seguridad",
+      "color": "B60205",
+      "description": "Módulo: seguridad"
+    },
+    {
+      "name": "modulo:reportes",
+      "color": "0E8A16",
+      "description": "Módulo: reportes"
+    },
+    {
+      "name": "modulo:mantenimiento",
+      "color": "6F42C1",
+      "description": "Módulo: mantenimiento"
+    },
+    {
+      "name": "modulo:capturas",
+      "color": "006B75",
+      "description": "Módulo: capturas y faenas"
+    },
+    {
+      "name": "modulo:trazabilidad",
+      "color": "C5DEF5",
+      "description": "Módulo: trazabilidad"
+    }
+  ],
+  "epicas": [
+    {
+      "id": "E0",
+      "titulo": "Fundación técnica y gestión del proyecto",
+      "descripcion": "Repositorio, solución con Arquitectura Limpia, tablero SCRUM y accesos del equipo y del profesor.",
+      "label": "modulo:arquitectura"
+    },
+    {
+      "id": "E1",
+      "titulo": "Inventario y Cámaras Frías",
+      "descripcion": "Control de lotes, existencias, mermas, salida FIFO, alertas y cadena de frío.",
+      "label": "modulo:inventario"
+    },
+    {
+      "id": "E2",
+      "titulo": "Ventas y Facturación",
+      "descripcion": "Selección de producto, peso real, cálculo automático, tickets, clientes, anulaciones y cierre de caja.",
+      "label": "modulo:ventas"
+    },
+    {
+      "id": "E3",
+      "titulo": "Compras y Suplidores",
+      "descripcion": "Directorio de suplidores, registro de compras e historial de precios.",
+      "label": "modulo:compras"
+    },
+    {
+      "id": "E4",
+      "titulo": "Administración, Seguridad y Mantenimiento",
+      "descripcion": "Precios, roles de usuario, auditoría y respaldos.",
+      "label": "modulo:administracion"
+    },
+    {
+      "id": "E5",
+      "titulo": "Reportes y Trazabilidad",
+      "descripcion": "Reportes de ventas y márgenes, cuentas por cobrar/pagar y seguimiento de lotes.",
+      "label": "modulo:reportes"
+    },
+    {
+      "id": "E6",
+      "titulo": "Capturas y Faenas",
+      "descripcion": "Registro de faenas y capturas, gastos y costo por kilo capturado.",
+      "label": "modulo:capturas"
+    }
+  ],
+  "dod": [
+    "Funcionalidad totalmente desarrollada y alineada al patrón técnico del proyecto (Arquitectura Limpia).",
+    "Cumplimiento al 100% de los criterios de aceptación en formato Gherkin.",
+    "Pruebas unitarias de la lógica de negocio ejecutadas exitosamente.",
+    "Código integrado en main mediante Pull Request aprobado por al menos un compañero (Tech Lead), sin conflictos de compilación.",
+    "Validaciones de entrada de datos comprobadas (no pesos negativos, no precios nulos).",
+    "HU probada en QA sin errores y certificada por el Product Owner (Certificación) antes de pasar a Done."
+  ],
+  "historias": [
+    {
+      "id": "HU-00",
+      "titulo": "Creación del repositorio y definición de la solución en Visual Studio con Arquitectura Limpia",
+      "epica": "E0",
+      "modulo": "Arquitectura",
+      "labels": [
+        "modulo:arquitectura"
+      ],
+      "como": "equipo de desarrollo del Grupo 2",
+      "quiero": "crear el repositorio en GitHub y definir la solución en Visual Studio aplicando Arquitectura Limpia",
+      "para": "contar con una base técnica ordenada y mantenible, con las dependencias entre capas bien definidas, sobre la cual construir el resto de las historias",
+      "valorNegocio": 100,
+      "estimacion": 8,
+      "prioridad": "Must have",
+      "origen": "Mandato del proyecto (tarea SCRUM + Arquitectura Limpia)",
+      "estado": "In progress",
+      "dependencias": [],
+      "reglas": [
+        "Dependencias entre capas: Domain no depende de nadie; Application depende solo de Domain; Infrastructure depende de Application; Web (MVC) depende de Application e Infrastructure."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Repositorio y accesos del equipo",
+          "dado": "que el repositorio fue creado en GitHub y el proyecto SCRUM fue configurado",
+          "cuando": "se revisan los colaboradores del repositorio y los miembros del proyecto",
+          "entonces": "todos los integrantes del grupo y la cuenta profesorKelvis tienen acceso al repositorio y al proyecto SCRUM"
+        },
+        {
+          "titulo": "Estructura de Arquitectura Limpia",
+          "dado": "que la solución se abre en Visual Studio",
+          "cuando": "se revisan las referencias entre proyectos",
+          "entonces": "Domain no depende de ninguna capa, Application depende solo de Domain, Infrastructure depende de Application y Web depende de Application e Infrastructure"
+        },
+        {
+          "titulo": "Compilación y arranque",
+          "dado": "que la solución fue clonada desde la rama main",
+          "cuando": "se ejecuta dotnet build y se inicia la aplicación Web",
+          "entonces": "la solución compila sin errores y la aplicación MVC muestra la página de inicio"
+        }
+      ],
+      "tareas": [
+        "Crear el repositorio privado en GitHub con README y .gitignore de Visual Studio",
+        "Confirmar que cada integrante tiene cuenta de GitHub y agregarlo al repositorio",
+        "Agregar a profesorKelvis al repositorio",
+        "Crear el GitHub Project (tablero SCRUM) con columnas, Estimate y Priority",
+        "Agregar a todos los integrantes y a profesorKelvis al proyecto SCRUM",
+        "Crear la solución en Visual Studio: Domain, Application, Infrastructure, Web (MVC) y proyecto de pruebas",
+        "Configurar las referencias entre proyectos según Arquitectura Limpia y la cadena de conexión",
+        "Hacer el primer commit y publicar la rama (convención: feature/<n>-descripcion)",
+        "Cargar el Product Backlog (HU-01 en adelante)"
+      ],
+      "orden": 1
+    },
+    {
+      "id": "HU-01",
+      "titulo": "Registro de entrada de mercancía por peso",
+      "epica": "E1",
+      "modulo": "Inventario",
+      "labels": [
+        "modulo:inventario"
+      ],
+      "como": "administrador",
+      "quiero": "registrar la entrada de pescado y mariscos de los suplidores indicando su peso en kilogramos/libras",
+      "para": "controlar de manera exacta la mercancía que ingresa a los congeladores",
+      "valorNegocio": 80,
+      "estimacion": 5,
+      "prioridad": "Must have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-00",
+        "HU-14"
+      ],
+      "reglas": [
+        "[Doc. RN-01] Todo producto en inventario pertenece a un lote; no existe stock sin lote."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Registro exitoso",
+          "dado": "que el administrador se encuentra en el módulo de compras",
+          "cuando": "ingresa los datos del suplidor, el tipo de pescado y su peso en libras",
+          "entonces": "el sistema guarda la entrada y actualiza el inventario disponible"
+        },
+        {
+          "titulo": "Datos incompletos",
+          "dado": "que el administrador omite el peso del producto",
+          "cuando": "intenta guardar",
+          "entonces": "el sistema muestra una alerta de campo obligatorio y no registra la entrada"
+        }
+      ],
+      "tareas": [],
+      "orden": 10
+    },
+    {
+      "id": "HU-02",
+      "titulo": "Cálculo automático del precio por peso",
+      "epica": "E2",
+      "modulo": "Ventas",
+      "labels": [
+        "modulo:ventas"
+      ],
+      "como": "cajero",
+      "quiero": "ingresar el peso en libras del producto seleccionado y que el sistema calcule automáticamente el total a pagar multiplicándolo por su precio",
+      "para": "evitar usar calculadoras manuales y reducir errores de cobro",
+      "valorNegocio": 95,
+      "estimacion": 3,
+      "prioridad": "Must have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-00",
+        "HU-03"
+      ],
+      "reglas": [
+        "[Parcial RN-01] Ningún producto se puede vender si no tiene un precio fijado por el Administrador en la lista de precios activa.",
+        "[Parcial RN-02] El peso ingresado para la venta debe ser mayor que 0.00 lbs/kg.",
+        "[Parcial RNF-01] El total se calcula y presenta en menos de 500 ms en el 99% de las transacciones."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Cálculo correcto",
+          "dado": "que se selecciona un tipo de pescado con precio fijo por libra",
+          "cuando": "el cajero introduce el peso exacto (ej. 3.5 libras)",
+          "entonces": "el sistema calcula y muestra de forma inmediata el monto total exacto a pagar"
+        }
+      ],
+      "tareas": [],
+      "orden": 2
+    },
+    {
+      "id": "HU-03",
+      "titulo": "Actualización centralizada de precios de venta",
+      "epica": "E4",
+      "modulo": "Administración",
+      "labels": [
+        "modulo:administracion"
+      ],
+      "como": "administrador",
+      "quiero": "actualizar los precios de venta aplicando un porcentaje sobre el costo pagado al proveedor",
+      "para": "garantizar precios fijos y evitar desactualizaciones que confundan al cliente",
+      "valorNegocio": 90,
+      "estimacion": 5,
+      "prioridad": "Must have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-00",
+        "HU-10"
+      ],
+      "reglas": [
+        "[Parcial RN-01] Ningún producto se puede vender si no tiene un precio fijado por el Administrador.",
+        "[Parcial RNF-02] El 100% de las peticiones administrativas se valida con autenticación y autorización (Token/Claims)."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Actualización de lista",
+          "dado": "que el administrador modifica el costo de un producto o el porcentaje de ganancia",
+          "cuando": "guarda los cambios",
+          "entonces": "todos los registros de ventas subsecuentes aplican el nuevo precio fijo de manera automática"
+        }
+      ],
+      "tareas": [],
+      "orden": 3
+    },
+    {
+      "id": "HU-04",
+      "titulo": "Consulta rápida de inventario disponible",
+      "epica": "E1",
+      "modulo": "Inventario",
+      "labels": [
+        "modulo:inventario"
+      ],
+      "como": "cajero o administrador",
+      "quiero": "consultar en tiempo real la cantidad de producto disponible en los congeladores",
+      "para": "saber con exactitud qué mercancía hay para la venta sin tener que revisar físicamente de forma constante",
+      "valorNegocio": 75,
+      "estimacion": 3,
+      "prioridad": "Should have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-01"
+      ],
+      "reglas": [
+        "[Doc. RF-02] Disponibilidad para venta = stock físico − reservado − cuarentena."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Visualización de stock",
+          "dado": "que el usuario accede al panel de inventario",
+          "cuando": "selecciona una categoría (ej. mariscos)",
+          "entonces": "el sistema muestra la cantidad exacta de libras disponibles en existencia"
+        }
+      ],
+      "tareas": [],
+      "orden": 14
+    },
+    {
+      "id": "HU-05",
+      "titulo": "Registro diario de ingresos y cierres de caja",
+      "epica": "E2",
+      "modulo": "Ventas / Administración",
+      "labels": [
+        "modulo:ventas",
+        "modulo:administracion"
+      ],
+      "como": "administrador",
+      "quiero": "generar un resumen diario automático de lo vendido y el dinero recibido",
+      "para": "compararlo fácilmente con lo que falta por suplir y evitar diferencias de caja",
+      "valorNegocio": 85,
+      "estimacion": 5,
+      "prioridad": "Must have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-02",
+        "HU-08"
+      ],
+      "reglas": [],
+      "escenarios": [
+        {
+          "titulo": "Cierre de caja diario",
+          "dado": "que finaliza la jornada laboral",
+          "cuando": "el administrador solicita el reporte de cierre",
+          "entonces": "el sistema totaliza los ingresos del día de forma consolidada"
+        }
+      ],
+      "tareas": [],
+      "orden": 7
+    },
+    {
+      "id": "HU-06",
+      "titulo": "Gestión de productos dañados o mermas",
+      "epica": "E1",
+      "modulo": "Inventario",
+      "labels": [
+        "modulo:inventario"
+      ],
+      "como": "administrador",
+      "quiero": "registrar productos que no se pueden vender por deterioro o mermas y retirarlos del inventario activo",
+      "para": "llevar un control real de las pérdidas sin que se mezclen con la mercancía apta para consumo",
+      "valorNegocio": 60,
+      "estimacion": 3,
+      "prioridad": "Should have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-01"
+      ],
+      "reglas": [
+        "[Parcial RN-04] Ningún lote 'En Cuarentena' o 'Merma' puede seleccionarse para facturación.",
+        "[Doc. RN-11] La merma se registra con motivo (descomposición, golpe, error de pesaje, etc.)."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Registro de merma",
+          "dado": "que se detecta pescado en mal estado",
+          "cuando": "el administrador lo registra como producto dañado",
+          "entonces": "se descuenta del inventario disponible y se archiva en un reporte de pérdidas"
+        }
+      ],
+      "tareas": [],
+      "orden": 20
+    },
+    {
+      "id": "HU-07",
+      "titulo": "Consulta de historial de precios y compras a suplidores",
+      "epica": "E3",
+      "modulo": "Compras",
+      "labels": [
+        "modulo:compras"
+      ],
+      "como": "administrador",
+      "quiero": "consultar el historial de los precios de compra anteriores por suplidor",
+      "para": "analizar la fluctuación de costos de los pescados y mariscos",
+      "valorNegocio": 50,
+      "estimacion": 2,
+      "prioridad": "Could have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-01",
+        "HU-14"
+      ],
+      "reglas": [],
+      "escenarios": [
+        {
+          "titulo": "Consulta de compras pasadas",
+          "dado": "que el administrador selecciona un suplidor",
+          "cuando": "accede al historial de compras",
+          "entonces": "visualiza los precios pagados en fechas anteriores"
+        }
+      ],
+      "tareas": [],
+      "orden": 26
+    },
+    {
+      "id": "HU-08",
+      "titulo": "Emisión de ticket o factura simplificada para el cliente",
+      "epica": "E2",
+      "modulo": "Ventas",
+      "labels": [
+        "modulo:ventas"
+      ],
+      "como": "cliente",
+      "quiero": "recibir un comprobante o ticket con el detalle del peso, tipo de pescado y precio total",
+      "para": "verificar la transparencia del cobro y evitar confusiones o quejas al pagar",
+      "valorNegocio": 85,
+      "estimacion": 5,
+      "prioridad": "Must have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-02"
+      ],
+      "reglas": [],
+      "escenarios": [
+        {
+          "titulo": "Generación de ticket",
+          "dado": "que la venta ha sido procesada y cobrada",
+          "cuando": "se completa la transacción",
+          "entonces": "el sistema genera un detalle con el peso exacto, precio por libra y total pagado"
+        }
+      ],
+      "tareas": [],
+      "orden": 8
+    },
+    {
+      "id": "HU-09",
+      "titulo": "Catálogo digital de productos y descripciones",
+      "epica": "E2",
+      "modulo": "Ventas",
+      "labels": [
+        "modulo:ventas"
+      ],
+      "como": "cajero",
+      "quiero": "visualizar un catálogo digital ordenado de los pescados y mariscos disponibles con sus características",
+      "para": "orientar de manera rápida y profesional al cliente sobre el producto que va a adquirir",
+      "valorNegocio": 70,
+      "estimacion": 3,
+      "prioridad": "Should have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-03"
+      ],
+      "reglas": [],
+      "escenarios": [
+        {
+          "titulo": "Búsqueda en catálogo",
+          "dado": "que el cliente solicita información de un marisco",
+          "cuando": "el cajero busca en el catálogo del sistema",
+          "entonces": "visualiza el nombre, descripción y precio actualizado al instante"
+        }
+      ],
+      "tareas": [],
+      "orden": 16
+    },
+    {
+      "id": "HU-10",
+      "titulo": "Control de roles de usuario (Administrador y Cajero)",
+      "epica": "E4",
+      "modulo": "Seguridad",
+      "labels": [
+        "modulo:seguridad"
+      ],
+      "como": "administrador",
+      "quiero": "restringir el acceso al sistema mediante roles de usuario diferenciados",
+      "para": "evitar que los cajeros modifiquen precios o accedan a los reportes financieros sensibles",
+      "valorNegocio": 80,
+      "estimacion": 5,
+      "prioridad": "Must have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-00"
+      ],
+      "reglas": [
+        "[Parcial RNF-02] Cualquier acceso no autorizado a cambio de precios debe ser rechazado e informado."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Acceso restringido de cajero",
+          "dado": "que un usuario con rol de cajero intenta modificar la configuración de precios",
+          "cuando": "intenta guardar",
+          "entonces": "el sistema deniega el permiso y muestra un mensaje de restricción"
+        }
+      ],
+      "tareas": [],
+      "orden": 11
+    },
+    {
+      "id": "HU-11",
+      "titulo": "Alerta de stock mínimo o productos agotados",
+      "epica": "E1",
+      "modulo": "Inventario",
+      "labels": [
+        "modulo:inventario"
+      ],
+      "como": "administrador",
+      "quiero": "recibir una alerta visual cuando un tipo de pescado esté por debajo del límite de stock establecido",
+      "para": "planificar con tiempo las compras a los suplidores",
+      "valorNegocio": 65,
+      "estimacion": 3,
+      "prioridad": "Could have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-04"
+      ],
+      "reglas": [
+        "[Doc. RN-13] Las alertas de stock bajo se calculan por especie usando el mínimo definido en el catálogo."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Visualización de alerta",
+          "dado": "que el inventario de un producto baja del límite mínimo definido",
+          "cuando": "el administrador abre el panel principal",
+          "entonces": "se muestra una alerta visual del producto bajo en stock"
+        }
+      ],
+      "tareas": [],
+      "orden": 22
+    },
+    {
+      "id": "HU-12",
+      "titulo": "Registro de observaciones en el servicio al cliente",
+      "epica": "E2",
+      "modulo": "Ventas",
+      "labels": [
+        "modulo:ventas"
+      ],
+      "como": "cajero",
+      "quiero": "añadir notas o requerimientos especiales del cliente al momento de despachar (ej. limpieza específica)",
+      "para": "garantizar una excelente atención personalizada y evitar malentendidos",
+      "valorNegocio": 55,
+      "estimacion": 2,
+      "prioridad": "Could have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-08"
+      ],
+      "reglas": [],
+      "escenarios": [
+        {
+          "titulo": "Agregar nota",
+          "dado": "que el cliente solicita una preparación o corte específico",
+          "cuando": "el cajero añade la observación en el sistema de ventas",
+          "entonces": "la nota queda reflejada en el ticket de despacho para el área de limpieza"
+        }
+      ],
+      "tareas": [],
+      "orden": 23
+    },
+    {
+      "id": "HU-13",
+      "titulo": "Reporte de ventas por periodos (diario, semanal, mensual)",
+      "epica": "E5",
+      "modulo": "Reportes",
+      "labels": [
+        "modulo:reportes"
+      ],
+      "como": "administrador",
+      "quiero": "generar reportes consolidados de ventas filtrados por día, semana o mes",
+      "para": "analizar el rendimiento comercial de la pescadería sin complicaciones",
+      "valorNegocio": 90,
+      "estimacion": 8,
+      "prioridad": "Must have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-02",
+        "HU-08"
+      ],
+      "reglas": [],
+      "escenarios": [
+        {
+          "titulo": "Filtrado de reportes",
+          "dado": "que el administrador selecciona un rango de fechas (ej. semanal)",
+          "cuando": "genera el reporte",
+          "entonces": "el sistema muestra el total de ingresos y volumen de productos vendidos en ese periodo"
+        }
+      ],
+      "tareas": [],
+      "orden": 4
+    },
+    {
+      "id": "HU-14",
+      "titulo": "Registro y gestión de datos de suplidores frecuentes",
+      "epica": "E3",
+      "modulo": "Compras",
+      "labels": [
+        "modulo:compras"
+      ],
+      "como": "administrador",
+      "quiero": "mantener un directorio digital con la información de contacto de los suplidores de pescados y mariscos",
+      "para": "agilizar los pedidos de reabastecimiento",
+      "valorNegocio": 50,
+      "estimacion": 2,
+      "prioridad": "Won't have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-00"
+      ],
+      "reglas": [],
+      "escenarios": [
+        {
+          "titulo": "Guardar suplidor",
+          "dado": "que el administrador ingresa los datos de un nuevo proveedor",
+          "cuando": "presiona guardar",
+          "entonces": "el sistema almacena la información en el directorio de compras"
+        }
+      ],
+      "tareas": [],
+      "orden": 27
+    },
+    {
+      "id": "HU-15",
+      "titulo": "Respaldo y recuperación de datos del sistema",
+      "epica": "E4",
+      "modulo": "Mantenimiento",
+      "labels": [
+        "modulo:mantenimiento"
+      ],
+      "como": "administrador",
+      "quiero": "realizar respaldos periódicos de la base de datos de la pescadería",
+      "para": "prevenir la pérdida de información ante fallas técnicas imprevistas",
+      "valorNegocio": 85,
+      "estimacion": 5,
+      "prioridad": "Should have",
+      "origen": "Parcial",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-00"
+      ],
+      "reglas": [
+        "[Doc. RNF-09] Copia de seguridad automática diaria y restauración probada."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Exportar respaldo",
+          "dado": "que el administrador selecciona la opción de respaldo de base de datos",
+          "cuando": "ejecuta el proceso",
+          "entonces": "el sistema genera un archivo seguro con la información actual del negocio"
+        }
+      ],
+      "tareas": [],
+      "orden": 13
+    },
+    {
+      "id": "HU-16",
+      "titulo": "Registro de faenas y líneas de captura",
+      "epica": "E6",
+      "modulo": "Capturas",
+      "labels": [
+        "modulo:capturas"
+      ],
+      "como": "encargado de captura (capitán)",
+      "quiero": "registrar una faena con embarcación, fecha y responsable, y sus líneas de captura (especie, cantidad, peso en kg, calidad y zona de pesca)",
+      "para": "que el sistema calcule los pesos totales y genere los lotes que ingresan a la cámara fría",
+      "valorNegocio": 90,
+      "estimacion": 8,
+      "prioridad": "Must have",
+      "origen": "Documentación del Grupo 2 (derivada)",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-00"
+      ],
+      "reglas": [
+        "[Doc. RN-06] Una faena confirmada no se elimina; solo se anula con motivo.",
+        "[Doc. RF-01] La captura solo se edita mientras la faena esté en estado Borrador; confirmada, solo se corrige con un ajuste auditado."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Confirmación de faena",
+          "dado": "que el encargado registró una faena en estado Borrador con al menos una línea de captura",
+          "cuando": "confirma la faena",
+          "entonces": "el sistema genera un lote con código único por cada línea y lo ingresa a la cámara asignada"
+        },
+        {
+          "titulo": "Peso inválido",
+          "dado": "que el encargado agrega una línea de captura con peso en cero o negativo",
+          "cuando": "intenta guardar",
+          "entonces": "el sistema rechaza la línea y muestra el mensaje de validación"
+        },
+        {
+          "titulo": "Faena confirmada",
+          "dado": "que la faena ya fue confirmada",
+          "cuando": "el encargado intenta editar una captura",
+          "entonces": "el sistema solo permite corregirla mediante un ajuste auditado"
+        }
+      ],
+      "tareas": [],
+      "orden": 5
+    },
+    {
+      "id": "HU-17",
+      "titulo": "Registro de gastos de faena y costo por kilo capturado",
+      "epica": "E6",
+      "modulo": "Capturas",
+      "labels": [
+        "modulo:capturas"
+      ],
+      "como": "encargado de captura",
+      "quiero": "registrar los gastos de cada faena (combustible, hielo, carnada, tripulación, mantenimiento y otros)",
+      "para": "que el sistema calcule el costo por kilo capturado y los márgenes reflejen la rentabilidad real",
+      "valorNegocio": 80,
+      "estimacion": 5,
+      "prioridad": "Must have",
+      "origen": "Documentación del Grupo 2 (derivada)",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-16"
+      ],
+      "reglas": [
+        "[Doc. RN-07] Costo del lote capturado = (gastos de la faena ÷ kg totales capturados) × kg del lote."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Cálculo del costo por kilo",
+          "dado": "que una faena tiene gastos por RD$ 58,600 y 400 kg capturados",
+          "cuando": "el encargado confirma la faena",
+          "entonces": "el sistema calcula un costo de RD$ 146.50 por kg y lo asigna a los lotes generados"
+        },
+        {
+          "titulo": "Gasto general",
+          "dado": "que el encargado registra un gasto que no pertenece a ninguna faena",
+          "cuando": "guarda el gasto",
+          "entonces": "queda registrado como gasto general del negocio y no afecta el costo por kg de ninguna faena"
+        }
+      ],
+      "tareas": [],
+      "orden": 12
+    },
+    {
+      "id": "HU-18",
+      "titulo": "Gestión de clientes y lista de precios por tipo de cliente",
+      "epica": "E2",
+      "modulo": "Ventas",
+      "labels": [
+        "modulo:ventas"
+      ],
+      "como": "vendedor",
+      "quiero": "registrar clientes (restaurantes, mercados, supermercados y particulares) con su tipo, RNC/cédula, contacto, límite y días de crédito, y aplicar precios según el tipo de cliente",
+      "para": "usar el precio mayorista o de detalle correcto en cada venta",
+      "valorNegocio": 70,
+      "estimacion": 5,
+      "prioridad": "Should have",
+      "origen": "Documentación del Grupo 2 (derivada)",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-03"
+      ],
+      "reglas": [
+        "[Doc. RN-10] Un cliente que supera su límite de crédito no puede recibir ventas a crédito sin autorización."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Registro de cliente",
+          "dado": "que el vendedor ingresa los datos de un nuevo cliente con su tipo",
+          "cuando": "presiona guardar",
+          "entonces": "el sistema almacena el cliente y lo deja disponible para seleccionarlo en una venta"
+        },
+        {
+          "titulo": "Precio según tipo de cliente",
+          "dado": "que un restaurante tiene asignada la lista de precios mayorista",
+          "cuando": "el vendedor lo selecciona en la venta",
+          "entonces": "el sistema aplica el precio por kg mayorista a cada producto"
+        }
+      ],
+      "tareas": [],
+      "orden": 17
+    },
+    {
+      "id": "HU-19",
+      "titulo": "Salida de inventario por FIFO (PEPS) en cada venta",
+      "epica": "E1",
+      "modulo": "Inventario",
+      "labels": [
+        "modulo:inventario",
+        "modulo:ventas"
+      ],
+      "como": "vendedor",
+      "quiero": "que el sistema asigne automáticamente los lotes más antiguos al despachar una venta",
+      "para": "evitar que el producto se dañe en la cámara y garantizar la trazabilidad de cada línea vendida",
+      "valorNegocio": 90,
+      "estimacion": 8,
+      "prioridad": "Must have",
+      "origen": "Documentación del Grupo 2 (derivada)",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-01",
+        "HU-02"
+      ],
+      "reglas": [
+        "[Parcial RN-03] La salida de inventario se descuenta del lote con fecha de ingreso más antigua (PEPS/FIFO).",
+        "[Parcial RN-04] Ningún lote 'En Cuarentena' o 'Merma' puede seleccionarse para facturación.",
+        "[Doc. RN-03 / RNF-05] No se permite stock negativo; las ventas e inventario se procesan en transacciones atómicas."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Venta que abarca varios lotes",
+          "dado": "que existen dos lotes disponibles de la misma especie",
+          "cuando": "se vende un peso mayor al del lote más antiguo",
+          "entonces": "el sistema agota primero el lote más antiguo, toma el resto del siguiente y registra un movimiento de salida por cada lote"
+        },
+        {
+          "titulo": "Stock insuficiente",
+          "dado": "que el peso solicitado supera la disponibilidad total",
+          "cuando": "se intenta confirmar la venta",
+          "entonces": "el sistema revierte la transacción sin descontar nada y ofrece una venta parcial"
+        },
+        {
+          "titulo": "Lote bloqueado",
+          "dado": "que un lote está en cuarentena o en merma",
+          "cuando": "el sistema busca lotes para despachar",
+          "entonces": "el lote queda excluido de la asignación"
+        }
+      ],
+      "tareas": [],
+      "orden": 6
+    },
+    {
+      "id": "HU-20",
+      "titulo": "Anulación de ventas con motivo",
+      "epica": "E2",
+      "modulo": "Ventas",
+      "labels": [
+        "modulo:ventas"
+      ],
+      "como": "administrador",
+      "quiero": "anular una venta indicando el motivo",
+      "para": "corregir errores de despacho devolviendo el producto al lote original sin eliminar el registro",
+      "valorNegocio": 60,
+      "estimacion": 3,
+      "prioridad": "Should have",
+      "origen": "Documentación del Grupo 2 (derivada)",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-08",
+        "HU-19"
+      ],
+      "reglas": [
+        "[Doc. RF-05] La anulación exige motivo y devuelve el producto al inventario."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Anulación con motivo",
+          "dado": "que existe una venta procesada",
+          "cuando": "el administrador la anula indicando el motivo",
+          "entonces": "la venta queda en estado Anulada, el peso regresa al lote original y el registro se conserva"
+        },
+        {
+          "titulo": "Anulación sin motivo",
+          "dado": "que el administrador intenta anular una venta",
+          "cuando": "deja el motivo vacío",
+          "entonces": "el sistema rechaza la anulación y solicita el motivo"
+        }
+      ],
+      "tareas": [],
+      "orden": 21
+    },
+    {
+      "id": "HU-21",
+      "titulo": "Trazabilidad de lotes (hacia atrás y hacia adelante)",
+      "epica": "E5",
+      "modulo": "Trazabilidad",
+      "labels": [
+        "modulo:trazabilidad"
+      ],
+      "como": "administrador",
+      "quiero": "ingresar un código de lote o de factura y ver su recorrido completo (origen, movimientos y clientes)",
+      "para": "responder rápido ante un problema de calidad y demostrar de dónde viene el producto y a quién se vendió",
+      "valorNegocio": 85,
+      "estimacion": 8,
+      "prioridad": "Must have",
+      "origen": "Documentación del Grupo 2 (derivada)",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-16",
+        "HU-19"
+      ],
+      "reglas": [
+        "[Doc. RN-01] Todo producto pertenece a un lote; el enlace VentaDetalle → Lote → (Captura/Faena o Compra/Proveedor) habilita la trazabilidad."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Trazabilidad hacia atrás",
+          "dado": "que una línea de venta tiene lote asignado",
+          "cuando": "el usuario ingresa el número de factura",
+          "entonces": "el sistema muestra el lote, la faena o proveedor de origen, la fecha, la zona y el responsable"
+        },
+        {
+          "titulo": "Trazabilidad hacia adelante",
+          "dado": "que un lote fue vendido a varios clientes",
+          "cuando": "el usuario consulta el código del lote",
+          "entonces": "el sistema lista todos los clientes que lo recibieron y las cantidades"
+        }
+      ],
+      "tareas": [],
+      "orden": 9
+    },
+    {
+      "id": "HU-22",
+      "titulo": "Reporte de márgenes de ganancia",
+      "epica": "E5",
+      "modulo": "Reportes",
+      "labels": [
+        "modulo:reportes"
+      ],
+      "como": "administrador o contador",
+      "quiero": "consultar ingreso, costo, margen y margen % por especie, por lote y por cliente",
+      "para": "conocer la rentabilidad real considerando los gastos de la faena",
+      "valorNegocio": 75,
+      "estimacion": 5,
+      "prioridad": "Should have",
+      "origen": "Documentación del Grupo 2 (derivada)",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-13",
+        "HU-17",
+        "HU-19"
+      ],
+      "reglas": [
+        "[Doc. RN-09] Margen = ingreso − costo de lo vendido; Margen % = margen ÷ ingreso × 100."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Cálculo de margen",
+          "dado": "que un lote tiene un costo de RD$ 146.50 por kg y se vendió a RD$ 260 por kg",
+          "cuando": "se genera el reporte de márgenes",
+          "entonces": "el sistema muestra un margen de RD$ 113.50 por kg (43.7 %)"
+        }
+      ],
+      "tareas": [],
+      "orden": 15
+    },
+    {
+      "id": "HU-23",
+      "titulo": "Bitácora de auditoría de operaciones sensibles",
+      "epica": "E4",
+      "modulo": "Seguridad",
+      "labels": [
+        "modulo:seguridad"
+      ],
+      "como": "administrador",
+      "quiero": "que toda operación sensible (cambio de precios, ajustes, anulaciones, mermas) quede registrada con usuario, fecha y valores anterior y nuevo",
+      "para": "detectar alteraciones no autorizadas",
+      "valorNegocio": 65,
+      "estimacion": 5,
+      "prioridad": "Should have",
+      "origen": "Documentación del Grupo 2 (derivada)",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-10"
+      ],
+      "reglas": [
+        "[Doc. RNF-08] Toda operación sensible queda registrada con usuario y fecha."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Registro de cambio de precio",
+          "dado": "que un administrador modifica el precio de un producto",
+          "cuando": "guarda el cambio",
+          "entonces": "el sistema registra en la bitácora el usuario, la fecha, la entidad y los valores anterior y nuevo"
+        }
+      ],
+      "tareas": [],
+      "orden": 19
+    },
+    {
+      "id": "HU-24",
+      "titulo": "Registro de temperatura de cámaras y alerta fuera de rango",
+      "epica": "E1",
+      "modulo": "Inventario",
+      "labels": [
+        "modulo:inventario"
+      ],
+      "como": "encargado de inventario",
+      "quiero": "registrar la temperatura de cada cámara por turno y recibir una alerta crítica si está fuera del rango configurado",
+      "para": "mantener la cadena de frío y evitar pérdidas de producto",
+      "valorNegocio": 55,
+      "estimacion": 3,
+      "prioridad": "Could have",
+      "origen": "Documentación del Grupo 2 (derivada)",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-11"
+      ],
+      "reglas": [
+        "[Doc. RN-12] La temperatura debe mantenerse entre −2 °C y 2 °C para pescado fresco sobre hielo, y bajo −18 °C para congelado (valores configurables)."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Temperatura fuera de rango",
+          "dado": "que la cámara de congelado tiene como máximo −18 °C",
+          "cuando": "el encargado registra una lectura de −10 °C",
+          "entonces": "el sistema genera una alerta crítica visible en el panel de alertas"
+        }
+      ],
+      "tareas": [],
+      "orden": 24
+    },
+    {
+      "id": "HU-25",
+      "titulo": "Alertas de lotes próximos a vencer y bloqueo de lotes vencidos",
+      "epica": "E1",
+      "modulo": "Inventario",
+      "labels": [
+        "modulo:inventario"
+      ],
+      "como": "administrador",
+      "quiero": "ser alertado cuando un lote supere el 75 % de su vida útil y que los lotes vencidos se bloqueen automáticamente para la venta",
+      "para": "vender primero lo más antiguo y no comercializar producto vencido",
+      "valorNegocio": 70,
+      "estimacion": 5,
+      "prioridad": "Should have",
+      "origen": "Documentación del Grupo 2 (derivada)",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-01",
+        "HU-11"
+      ],
+      "reglas": [
+        "[Doc. RF-08] Próximo a vencer: lote que supera el 75 % (configurable) de su vida útil.",
+        "[Parcial RN-04] Ningún lote 'En Cuarentena' o 'Merma' puede seleccionarse para facturación."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Lote próximo a vencer",
+          "dado": "que un lote lleva en cámara el 75 % o más de la vida útil de su especie",
+          "cuando": "el sistema evalúa las alertas",
+          "entonces": "se genera una alerta con sugerencia de venta prioritaria"
+        },
+        {
+          "titulo": "Lote vencido",
+          "dado": "que un lote superó la vida útil de su especie",
+          "cuando": "el sistema evalúa las alertas",
+          "entonces": "el lote pasa a En cuarentena y se bloquea para la venta"
+        }
+      ],
+      "tareas": [],
+      "orden": 18
+    },
+    {
+      "id": "HU-26",
+      "titulo": "Cuentas por cobrar y por pagar",
+      "epica": "E5",
+      "modulo": "Reportes",
+      "labels": [
+        "modulo:reportes"
+      ],
+      "como": "administrador o contador",
+      "quiero": "consultar los saldos pendientes de clientes con crédito y de proveedores, con su antigüedad (0-30, 31-60, 61+ días)",
+      "para": "controlar el flujo de caja y evitar créditos vencidos",
+      "valorNegocio": 55,
+      "estimacion": 5,
+      "prioridad": "Could have",
+      "origen": "Documentación del Grupo 2 (derivada)",
+      "estado": "Product Backlog",
+      "dependencias": [
+        "HU-14",
+        "HU-18",
+        "HU-19"
+      ],
+      "reglas": [
+        "[Doc. RN-10] Un cliente que supera su límite de crédito no puede recibir ventas a crédito sin autorización."
+      ],
+      "escenarios": [
+        {
+          "titulo": "Cuentas por cobrar",
+          "dado": "que un cliente tiene ventas a crédito pendientes",
+          "cuando": "se consulta el reporte de cuentas por cobrar",
+          "entonces": "el sistema muestra el saldo del cliente y su antigüedad por rango de días"
+        }
+      ],
+      "tareas": [],
+      "orden": 25
+    }
+  ]
+}

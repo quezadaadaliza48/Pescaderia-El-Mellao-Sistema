@@ -1,0 +1,64 @@
+@model CierreCajaDto
+@{
+    ViewData["Title"] = "Cierre de caja";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Cierre de caja</h1>
+    <div class="d-flex flex-wrap gap-2 d-print-none">
+        <form method="get" class="d-flex gap-2">
+            <input type="date" id="fecha" name="fecha" value="@Model.Fecha.ToString("yyyy-MM-dd")" class="form-control" aria-label="Fecha" />
+            <button type="submit" class="btn btn-primary">Ver</button>
+        </form>
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
+    </div>
+</div>
+<p class="text-muted">Resumen del @Model.Fecha.ToString("dd/MM/yyyy").</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card kpi h-100"><div class="card-body"><div class="text-muted small">Ingresos del día</div><div class="valor">RD$ @Model.TotalIngresos.ToString("N2")</div></div></div></div>
+    <div class="col-md-4"><div class="card kpi h-100"><div class="card-body"><div class="text-muted small">Ventas realizadas</div><div class="valor">@Model.CantidadVentas</div></div></div></div>
+    <div class="col-md-4"><div class="card kpi h-100"><div class="card-body"><div class="text-muted small">Libras vendidas</div><div class="valor">@Model.TotalLibras.ToString("N2") lb</div></div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white"><strong>Por cajero</strong></div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light"><tr><th>Cajero</th><th class="text-end">Ventas</th><th class="text-end">Total</th></tr></thead>
+                    <tbody>
+                    @foreach (var c in Model.PorCajero)
+                    {
+                        <tr><td>@c.Cajero</td><td class="text-end">@c.Ventas</td><td class="text-end">RD$ @c.Total.ToString("N2")</td></tr>
+                    }
+                    @if (Model.PorCajero.Count == 0)
+                    {
+                        <tr><td colspan="3" class="text-center text-muted py-3">No hay ventas en esta fecha.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white"><strong>Por producto</strong></div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light"><tr><th>Producto</th><th class="text-end">Libras</th><th class="text-end">Total</th></tr></thead>
+                    <tbody>
+                    @foreach (var p in Model.PorProducto)
+                    {
+                        <tr><td>@p.Producto</td><td class="text-end">@p.Libras.ToString("N2") lb</td><td class="text-end">RD$ @p.Total.ToString("N2")</td></tr>
+                    }
+                    @if (Model.PorProducto.Count == 0)
+                    {
+                        <tr><td colspan="3" class="text-center text-muted py-3">—</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

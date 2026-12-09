@@ -1,0 +1,84 @@
+@model ListadoViewModel<ProductoDto>
+@inject ProductoImagenes Imagenes
+@{
+    ViewData["Title"] = "Productos y precios";
+    var pag = PaginacionViewModel.De(Model.Pagina, "Index", "Productos", new Dictionary<string, string?> { ["texto"] = Model.Texto });
+    var vacio = string.IsNullOrWhiteSpace(Model.Texto) ? "Aún no hay productos registrados." : "No se encontraron productos con ese criterio.";
+    var puedeCrear = (await Autorizacion.AuthorizeAsync(User, null, Permisos.ProductosCrear)).Succeeded;
+    var puedeEditar = (await Autorizacion.AuthorizeAsync(User, null, Permisos.ProductosEditar)).Succeeded;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Productos y precios</h1>
+        <p class="text-muted small mb-0">Precio de venta = costo × (1 + % de ganancia). Los cambios se aplican a las ventas siguientes.</p>
+    </div>
+    @if (puedeCrear)
+    {
+        <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-lg"></i> Nuevo producto</a>
+    }
+</div>
+
+<form method="get" class="card card-body mb-3">
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="search" name="texto" value="@Model.Texto" class="form-control" placeholder="Buscar por nombre o categoría" />
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Texto))
+        {
+            <a class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
+        }
+    </div>
+</form>
+
+@if (Model.Pagina.Items.Count == 0)
+{
+    <div class="card card-body text-center text-muted py-5">@vacio</div>
+}
+else
+{
+    <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4">
+        @foreach (var p in Model.Pagina.Items)
+        {
+            var imagen = Imagenes.Url(p.Id);
+            var etiqueta = p.Activo ? "Desactivar" : "Activar";
+            var nuevoEstado = p.Activo ? "false" : "true";
+            <div class="col">
+                <div class="card producto-card h-100 @(p.Activo ? string.Empty : "inactivo")">
+                    <div class="producto-foto">
+                        @if (imagen is not null)
+                        {
+                            <img src="@imagen" alt="@p.Nombre" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="sin-foto" aria-hidden="true">🐟</span>
+                        }
+                        @if (!p.Activo) { <span class="badge text-bg-secondary producto-estado">Inactivo</span> }
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h2 class="h6 mb-1">@p.Nombre</h2>
+                        <div class="mb-2"><span class="badge text-bg-light border">@p.Categoria</span></div>
+                        @if (!string.IsNullOrWhiteSpace(p.Descripcion))
+                        {
+                            <p class="small text-muted mb-2">@p.Descripcion</p>
+                        }
+                        <div class="producto-precio">RD$ @p.PrecioPorLibra.ToString("N2") <small class="text-muted">/ lb</small></div>
+                        @if (puedeEditar)
+                        {
+                            <div class="small text-muted mb-2">Costo RD$ @p.CostoPorLibra.ToString("N2") · Ganancia @p.PorcentajeGanancia.ToString("N2") %</div>
+                            <div class="mt-auto d-flex flex-wrap gap-2">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@p.Id"><i class="bi bi-pencil"></i> Editar</a>
+                                <form asp-action="CambiarEstado" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <input type="hidden" name="activo" value="@nuevoEstado" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">@etiqueta</button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+<partial name="_Paginacion" model="pag" />

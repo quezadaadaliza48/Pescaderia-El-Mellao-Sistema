@@ -1,0 +1,90 @@
+@model ReservasListadoViewModel
+@{
+    ViewData["Title"] = "Reservas";
+    var puedeCrear = (await Autorizacion.AuthorizeAsync(User, null, Permisos.ReservasCrear)).Succeeded;
+    var puedeCancelar = (await Autorizacion.AuthorizeAsync(User, null, Permisos.ReservasCancelar)).Succeeded;
+    var puedeCompletar = (await Autorizacion.AuthorizeAsync(User, null, Permisos.VentasCrear)).Succeeded;
+    var activas = Model.Reservas.Where(r => r.EstaActiva).ToList();
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Reservas</h1>
+    @if (puedeCrear)
+    {
+        <a class="btn btn-primary" asp-action="Nueva"><i class="bi bi-calendar-plus"></i> Nueva reserva</a>
+    }
+</div>
+
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label for="estado" class="form-label small mb-1">Estado</label>
+            <select id="estado" name="estado" class="form-select">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.Estado))">Todas</option>
+                <option value="Activa" selected="@(Model.Estado == "Activa")">Activas</option>
+                <option value="Completada" selected="@(Model.Estado == "Completada")">Completadas</option>
+                <option value="Cancelada" selected="@(Model.Estado == "Cancelada")">Canceladas</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel"></i> Filtrar</button>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card kpi"><div class="card-body"><div class="text-muted small">Reservas activas</div><div class="valor">@activas.Count</div></div></div></div>
+    <div class="col-md-4"><div class="card kpi"><div class="card-body"><div class="text-muted small">Libras reservadas</div><div class="valor">@activas.Sum(r => r.PesoLb).ToString("N2") lb</div></div></div></div>
+    <div class="col-md-4"><div class="card kpi"><div class="card-body"><div class="text-muted small">Reservas completadas</div><div class="valor">@Model.Reservas.Count(r => r.EstaCompletada)</div></div></div></div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Reserva</th><th>Cliente</th><th>Producto</th><th class="text-end">Peso</th><th>Retiro</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Reservas)
+            {
+                <tr class="@(r.EstaActiva ? string.Empty : "text-muted")">
+                    <td>@r.Numero<div class="small text-muted">@r.CreadaPor</div></td>
+                    <td>@r.Cliente<div class="small text-muted">@r.Telefono</div></td>
+                    <td>@r.Producto</td>
+                    <td class="text-end">@r.PesoLb.ToString("N2") lb</td>
+                    <td>@r.FechaRetiroLocal.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        @if (r.EstaActiva) { <span class="badge text-bg-success">Activa</span> }
+                        else if (r.EstaCompletada) { <span class="badge text-bg-primary">Completada</span> }
+                        else
+                        {
+                            <span class="badge text-bg-secondary">Cancelada</span>
+                            <div class="small">@r.MotivoCancelacion</div>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (r.EstaActiva && puedeCompletar)
+                        {
+                            <form asp-action="Completar" method="post" class="d-inline-block mb-1">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('¿El cliente retiró la reserva @r.Numero? Se registrará la venta a nombre de @r.Cliente y saldrá del inventario.');"><i class="bi bi-check2-circle"></i> Completar</button>
+                            </form>
+                        }
+                        @if (r.EstaActiva && puedeCancelar)
+                        {
+                            <form asp-action="Cancelar" method="post" class="d-inline-flex gap-1 justify-content-end">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <input type="text" name="motivo" class="form-control form-control-sm" placeholder="Motivo" maxlength="300" required style="width:150px" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Cancelar la reserva @r.Numero?');">Cancelar</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Reservas.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">No hay reservas con ese filtro.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

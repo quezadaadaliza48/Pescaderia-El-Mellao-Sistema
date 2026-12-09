@@ -1,0 +1,97 @@
+@model ReservaFormViewModel
+@{
+    ViewData["Title"] = "Nueva reserva";
+}
+<h1 class="h3 mb-1">Nueva reserva</h1>
+<p class="text-muted">Reserve producto para un cliente. Solo se puede reservar lo que está disponible (existencia menos lo ya reservado). Las reservas se hacen en horario de <strong>8:00 a. m. a 6:00 p. m.</strong></p>
+
+<form asp-action="Nueva" method="post" id="formReserva" class="card card-body">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="ProductoId" class="form-label"></label>
+            <select asp-for="ProductoId" class="form-select" id="producto">
+                <option value="">— Seleccione —</option>
+                @foreach (var d in Model.Disponibilidad)
+                {
+                    <option value="@d.ProductoId" data-disponible="@d.DisponibleLb.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)" selected="@(Model.ProductoId == d.ProductoId)">@d.Producto</option>
+                }
+            </select>
+            <span asp-validation-for="ProductoId" class="text-danger small"></span>
+            <div id="disponible" class="form-text"></div>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="PesoLb" class="form-label"></label>
+            <input asp-for="PesoLb" class="form-control" type="number" step="0.001" min="0.001" />
+            <span asp-validation-for="PesoLb" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="FechaRetiro" class="form-label"></label>
+            <input asp-for="FechaRetiro" class="form-control" type="datetime-local" id="fechaRetiro" required />
+            <span asp-validation-for="FechaRetiro" class="text-danger small"></span>
+            <div class="form-text">Solo de 8:00 a. m. a 6:00 p. m.</div>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Cliente" class="form-label"></label>
+            <input asp-for="Cliente" class="form-control" maxlength="120" />
+            <span asp-validation-for="Cliente" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Telefono" class="form-label"></label>
+            <input asp-for="Telefono" id="telefono" class="form-control" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="8095551234" autocomplete="off" required />
+            <span asp-validation-for="Telefono" class="text-danger small"></span>
+            <div class="form-text">Escriba los 10 dígitos <strong>sin guiones</strong> (ejemplo: 8095551234).</div>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> Guardar reserva</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Volver</a>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+(function () {
+    const sel = document.getElementById('producto'), info = document.getElementById('disponible');
+    function mostrar() {
+        const opt = sel.options[sel.selectedIndex];
+        info.textContent = opt && opt.dataset.disponible !== undefined
+            ? 'Disponible para reservar: ' + Number(opt.dataset.disponible).toLocaleString('en-US', { maximumFractionDigits: 3 }) + ' lb'
+            : '';
+    }
+    sel.addEventListener('change', mostrar);
+    mostrar();
+
+    // Teléfono: exactamente 10 dígitos, sin guiones.
+    const tel = document.getElementById('telefono');
+    function validarTelefono() {
+        const v = tel.value.trim();
+        let mensaje = '';
+        if (v.includes('-')) mensaje = 'El teléfono se escribe sin guiones. Use solo los 10 dígitos (ejemplo: 8095551234).';
+        else if (!/^[0-9]{10}$/.test(v)) mensaje = 'El teléfono debe tener exactamente 10 dígitos, sin guiones (ejemplo: 8095551234).';
+        tel.setCustomValidity(mensaje);
+        return mensaje;
+    }
+    tel.addEventListener('input', validarTelefono);
+
+    // Horario de reservas: de 8:00 a. m. a 6:00 p. m.
+    const fecha = document.getElementById('fechaRetiro');
+    function validarHorario() {
+        let mensaje = '';
+        if (fecha.value) {
+            const hora = fecha.value.substring(11, 16); // HH:mm
+            if (hora < '08:00' || hora > '18:00') mensaje = 'Las reservas solo se pueden hacer en el horario de 8:00 a. m. a 6:00 p. m.';
+        }
+        fecha.setCustomValidity(mensaje);
+        return mensaje;
+    }
+    fecha.addEventListener('input', validarHorario);
+    fecha.addEventListener('change', validarHorario);
+
+    document.getElementById('formReserva').addEventListener('submit', e => {
+        if (validarTelefono() || validarHorario()) { e.preventDefault(); (tel.validationMessage ? tel : fecha).reportValidity(); }
+    });
+    validarTelefono(); validarHorario();
+})();
+</script>
+}

@@ -1,0 +1,42 @@
+@model EntradaFormViewModel
+@{
+    ViewData["Title"] = "Registrar entrada";
+}
+<h1 class="h3 mb-3">Registrar entrada de mercancía</h1>
+
+@if (Model.Suplidores.Count == 0)
+{
+    <div class="alert alert-warning">
+        Primero registre un suplidor en la sección <a asp-controller="Suplidores" asp-action="Crear">Suplidores</a>.
+    </div>
+}
+
+<form asp-action="Crear" method="post" class="card card-body">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="SuplidorId" class="form-label"></label>
+            <select asp-for="SuplidorId" asp-items="Model.Suplidores" class="form-select"><option value="">— Seleccione —</option></select>
+            <span asp-validation-for="SuplidorId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ProductoId" class="form-label"></label>
+            <select asp-for="ProductoId" asp-items="Model.Productos" class="form-select"><option value="">— Seleccione —</option></select>
+            <span asp-validation-for="ProductoId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="PesoLb" class="form-label"></label>
+            <input asp-for="PesoLb" class="form-control" type="number" step="0.001" min="0.001" />
+            <span asp-validation-for="PesoLb" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="CostoPorLibra" class="form-label"></label>
+            <input asp-for="CostoPorLibra" class="form-control" type="number" step="0.01" min="0.01" />
+            <span asp-validation-for="CostoPorLibra" class="text-danger small"></span>
+        </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Guardar entrada</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+    </div>
+</form>
